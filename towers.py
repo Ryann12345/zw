@@ -1,6 +1,7 @@
 import pygame
 import math
 from config import *
+from font_manager import FontManager, get_font, render_text, has_chinese
 
 class Tower:
     def __init__(self, tower_type, grid_row, grid_col):
@@ -20,6 +21,29 @@ class Tower:
         self.attack_animation = False
         self.attack_timer = 0
         
+        self._range_circle = None
+        self._name_surface = None
+        self._icon_surface = None
+        self._precache_surfaces()
+    
+    def _precache_surfaces(self):
+        font = get_font(18)
+        
+        if has_chinese():
+            name_text = self.config["name"][:2]
+        else:
+            name_text = self.config["name_en"][:2]
+        
+        self._name_surface = render_text(font, name_text, WHITE)
+        self._icon_surface = render_text(get_font(24), self.config["icon"], WHITE)
+        
+        if self.type != "resource":
+            range_val = self.get_attack_range()
+            self._range_circle = {
+                "radius": range_val,
+                "color": (255, 255, 255)
+            }
+    
     def get_grid_pos(self):
         return (self.grid_row, self.grid_col)
     
@@ -46,9 +70,14 @@ class Tower:
             return None
         
         in_range_enemies = []
+        tower_x, tower_y = self.x, self.y
+        attack_range = self.get_attack_range()
+        
         for enemy in enemies:
-            distance = math.hypot(enemy.x - self.x, enemy.y - self.y)
-            if distance <= self.get_attack_range():
+            if not enemy.is_alive:
+                continue
+            distance = math.hypot(enemy.x - tower_x, enemy.y - tower_y)
+            if distance <= attack_range:
                 in_range_enemies.append((distance, enemy))
         
         if not in_range_enemies:
@@ -106,8 +135,8 @@ class Tower:
         if self.attack_animation:
             pygame.draw.circle(screen, WHITE, (self.x, self.y), self.radius + 5, 3)
         
-        if self.type != "resource":
-            pygame.draw.circle(screen, (255, 255, 255, 30), (self.x, self.y), self.get_attack_range(), 1)
+        if self._range_circle is not None:
+            pygame.draw.circle(screen, (100, 100, 100), (self.x, self.y), self._range_circle["radius"], 1)
         
         if self.type == "melee" and self.health < self.max_health:
             bar_width = 40
@@ -119,10 +148,8 @@ class Tower:
             health_ratio = self.health / self.max_health
             pygame.draw.rect(screen, GREEN, (bar_x, bar_y, bar_width * health_ratio, bar_height))
             
-        icon_text = font.render(self.config["icon"], True, WHITE)
-        icon_rect = icon_text.get_rect(center=(self.x, self.y))
-        screen.blit(icon_text, icon_rect)
+        icon_rect = self._icon_surface.get_rect(center=(self.x, self.y))
+        screen.blit(self._icon_surface, icon_rect)
         
-        name_text = font.render(self.config["name"][:2], True, WHITE)
-        name_rect = name_text.get_rect(center=(self.x, self.y + self.radius + 10))
-        screen.blit(name_text, name_rect)
+        name_rect = self._name_surface.get_rect(center=(self.x, self.y + self.radius + 10))
+        screen.blit(self._name_surface, name_rect)

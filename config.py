@@ -32,43 +32,51 @@ MAGENTA = (255, 0, 255)
 TOWER_TYPES = {
     "resource": {
         "name": "能源站",
+        "name_en": "Energy",
         "cost": 100,
         "color": GOLD,
         "production_rate": 15,
         "production_interval": 3000,
-        "description": "每3秒生产15资源",
+        "description": "每3秒+15资源",
+        "description_short": "+15/3秒",
         "icon": "⚡"
     },
     "ranged": {
         "name": "激光炮",
+        "name_en": "Laser",
         "cost": 150,
         "color": CYAN,
         "damage": 25,
         "range": 180,
         "cooldown": 1000,
-        "description": "远程攻击，伤害25",
+        "description": "远程伤害25",
+        "description_short": "伤害25",
         "icon": "🛡️"
     },
     "melee": {
         "name": "护盾兵",
+        "name_en": "Shield",
         "cost": 80,
         "color": GREEN,
         "damage": 30,
         "range": 60,
         "cooldown": 800,
         "max_health": 200,
-        "description": "近战阻挡，血量200",
+        "description": "阻挡近战",
+        "description_short": "阻挡",
         "icon": "💪"
     },
     "aoe": {
         "name": "电磁炮",
+        "name_en": "EM Cannon",
         "cost": 250,
         "color": PURPLE,
         "damage": 40,
         "range": 150,
         "aoe_radius": 80,
         "cooldown": 2000,
-        "description": "范围爆炸，伤害40",
+        "description": "范围伤害40",
+        "description_short": "范围40",
         "icon": "💥"
     }
 }
@@ -76,6 +84,7 @@ TOWER_TYPES = {
 ENEMY_TYPES = {
     "normal": {
         "name": "侦察兵",
+        "name_en": "Scout",
         "health": 100,
         "speed": 1.5,
         "reward": 20,
@@ -84,6 +93,7 @@ ENEMY_TYPES = {
     },
     "fast": {
         "name": "突击者",
+        "name_en": "Rusher",
         "health": 60,
         "speed": 3.0,
         "reward": 15,
@@ -92,6 +102,7 @@ ENEMY_TYPES = {
     },
     "tank": {
         "name": "重装兵",
+        "name_en": "Tank",
         "health": 300,
         "speed": 0.8,
         "reward": 40,
@@ -100,6 +111,7 @@ ENEMY_TYPES = {
     },
     "shield": {
         "name": "护盾兵",
+        "name_en": "Shielded",
         "health": 150,
         "speed": 1.2,
         "reward": 35,
@@ -111,6 +123,7 @@ ENEMY_TYPES = {
 LEVEL_CONFIG = {
     1: {
         "name": "新手训练场",
+        "name_en": "Training",
         "starting_resources": 300,
         "lives": 20,
         "waves": [
@@ -121,6 +134,7 @@ LEVEL_CONFIG = {
     },
     2: {
         "name": "前哨阵地",
+        "name_en": "Outpost",
         "starting_resources": 350,
         "lives": 15,
         "waves": [
@@ -132,6 +146,7 @@ LEVEL_CONFIG = {
     },
     3: {
         "name": "星际堡垒",
+        "name_en": "Fortress",
         "starting_resources": 400,
         "lives": 10,
         "waves": [

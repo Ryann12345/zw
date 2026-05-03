@@ -1,5 +1,6 @@
 import pygame
 from config import *
+from font_manager import FontManager, get_font, render_text, has_chinese
 
 class Enemy:
     def __init__(self, enemy_type, path_row):
@@ -24,6 +25,19 @@ class Enemy:
         self.reached_end = False
         self.blocked_by = None
         
+        self._name_surface = None
+        self._precache_surfaces()
+    
+    def _precache_surfaces(self):
+        font = get_font(16)
+        
+        if has_chinese():
+            name_text = self.config["name"][:1]
+        else:
+            name_text = self.config["name_en"][:1]
+        
+        self._name_surface = render_text(font, name_text, WHITE)
+    
     def move(self, towers):
         if not self.is_alive or self.reached_end:
             return
@@ -76,15 +90,18 @@ class Enemy:
         if not self.is_alive:
             return
         
-        pygame.draw.circle(screen, self.color, (int(self.x), int(self.y)), self.radius)
-        pygame.draw.circle(screen, WHITE, (int(self.x), int(self.y)), self.radius, 2)
+        x_int = int(self.x)
+        y_int = int(self.y)
+        
+        pygame.draw.circle(screen, self.color, (x_int, y_int), self.radius)
+        pygame.draw.circle(screen, WHITE, (x_int, y_int), self.radius, 2)
         
         if self.max_shield > 0:
             shield_ratio = self.shield / self.max_shield if self.max_shield > 0 else 0
             bar_width = 36
             bar_height = 4
-            bar_x = int(self.x) - bar_width // 2
-            bar_y = int(self.y) - self.radius - 20
+            bar_x = x_int - bar_width // 2
+            bar_y = y_int - self.radius - 20
             
             pygame.draw.rect(screen, GRAY, (bar_x, bar_y, bar_width, bar_height))
             pygame.draw.rect(screen, BLUE, (bar_x, bar_y, bar_width * shield_ratio, bar_height))
@@ -92,12 +109,11 @@ class Enemy:
         health_ratio = self.health / self.max_health
         bar_width = 36
         bar_height = 5
-        bar_x = int(self.x) - bar_width // 2
-        bar_y = int(self.y) - self.radius - 14
+        bar_x = x_int - bar_width // 2
+        bar_y = y_int - self.radius - 14
         
         pygame.draw.rect(screen, RED, (bar_x, bar_y, bar_width, bar_height))
         pygame.draw.rect(screen, GREEN, (bar_x, bar_y, bar_width * health_ratio, bar_height))
         
-        name_text = font.render(self.config["name"][:1], True, WHITE)
-        name_rect = name_text.get_rect(center=(int(self.x), int(self.y)))
-        screen.blit(name_text, name_rect)
+        name_rect = self._name_surface.get_rect(center=(x_int, y_int))
+        screen.blit(self._name_surface, name_rect)
