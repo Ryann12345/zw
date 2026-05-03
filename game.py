@@ -4,6 +4,7 @@ import math
 from config import *
 from towers import Tower
 from enemies import Enemy
+from font_manager import FontManager, get_font, render_text, has_chinese
 
 class Game:
     def __init__(self, level=1):
@@ -31,8 +32,27 @@ class Game:
         self.game_over = False
         self.victory = False
         
-        self.font = pygame.font.Font(None, 24)
+        self.font = get_font(20)
+        self.small_font = get_font(16)
         self.attack_effects = []
+        
+        self._precache_grid_surfaces()
+    
+    def _precache_grid_surfaces(self):
+        self.grid_surface = pygame.Surface((GRID_COLS * GRID_SIZE, GRID_ROWS * GRID_SIZE))
+        
+        for row in range(GRID_ROWS):
+            for col in range(GRID_COLS):
+                x = col * GRID_SIZE
+                y = row * GRID_SIZE
+                
+                if row in PATH_ROWS:
+                    color = PATH_COLOR
+                else:
+                    color = GRID_COLOR
+                
+                pygame.draw.rect(self.grid_surface, color, (x, y, GRID_SIZE, GRID_SIZE))
+                pygame.draw.rect(self.grid_surface, DARK_BLUE, (x, y, GRID_SIZE, GRID_SIZE), 1)
     
     def pause(self):
         self.is_paused = True
@@ -128,7 +148,8 @@ class Game:
                         "start": (tower.x, tower.y),
                         "end": (target.x, target.y),
                         "color": tower.config["color"],
-                        "timer": 200
+                        "timer": 150,
+                        "max_timer": 150
                     })
                     
                     if not target.is_alive:
@@ -144,7 +165,8 @@ class Game:
                         "center": (x, y),
                         "radius": radius,
                         "color": tower.config["color"],
-                        "timer": 300
+                        "timer": 200,
+                        "max_timer": 200
                     })
                     
                     for enemy in self.enemies:
@@ -233,34 +255,35 @@ class Game:
         return result
     
     def draw_grid(self, screen):
-        for row in range(GRID_ROWS):
-            for col in range(GRID_COLS):
-                x = GRID_OFFSET_X + col * GRID_SIZE
-                y = GRID_OFFSET_Y + row * GRID_SIZE
-                
-                if row in PATH_ROWS:
-                    color = PATH_COLOR
-                else:
-                    color = GRID_COLOR
-                
-                pygame.draw.rect(screen, color, (x, y, GRID_SIZE, GRID_SIZE))
-                pygame.draw.rect(screen, DARK_BLUE, (x, y, GRID_SIZE, GRID_SIZE), 1)
+        screen.blit(self.grid_surface, (GRID_OFFSET_X, GRID_OFFSET_Y))
     
     def draw_attack_effects(self, screen):
         for effect in self.attack_effects:
-            alpha = max(0, min(255, effect["timer"]))
-            temp_surface = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
+            progress = effect["timer"] / effect["max_timer"]
             
             if effect["type"] == "line":
-                color_with_alpha = (*effect["color"], alpha)
-                pygame.draw.line(temp_surface, color_with_alpha, effect["start"], effect["end"], 3)
+                alpha = int(255 * progress)
+                color = effect["color"]
+                start = effect["start"]
+                end = effect["end"]
+                
+                pygame.draw.line(screen, color, start, end, 2)
+                
+                if alpha > 128:
+                    pygame.draw.circle(screen, WHITE, (int(end[0]), int(end[1])), 5)
             
             elif effect["type"] == "circle":
-                color_with_alpha = (*effect["color"], alpha // 2)
-                pygame.draw.circle(temp_surface, color_with_alpha, effect["center"], effect["radius"])
-                pygame.draw.circle(temp_surface, effect["color"], effect["center"], effect["radius"], 2)
-            
-            screen.blit(temp_surface, (0, 0))
+                alpha = int(128 * progress)
+                color = effect["color"]
+                center = effect["center"]
+                radius = int(effect["radius"] * (1.2 - progress * 0.2))
+                
+                pygame.draw.circle(screen, color, (int(center[0]), int(center[1])), radius, 3)
+    
+    def _get_display_name(self, text, fallback):
+        if has_chinese():
+            return text
+        return fallback
     
     def draw(self, screen):
         screen.fill(DARK_BLUE)
@@ -271,9 +294,13 @@ class Game:
             tower.draw(screen, self.font)
         
         for enemy in self.enemies:
-            enemy.draw(screen, self.font)
+            enemy.draw(screen, self.small_font)
         
         self.draw_attack_effects(screen)
         
-        level_text = self.font.render(f"关卡 {self.current_level}: {self.level_config['name']}", True, WHITE)
+        level_name = self._get_display_name(
+            self.level_config["name"], 
+            self.level_config["name_en"]
+        )
+        level_text = render_text(self.font, f"关卡 {self.current_level}: {level_name}", True, WHITE)
         screen.blit(level_text, (500, 15))
